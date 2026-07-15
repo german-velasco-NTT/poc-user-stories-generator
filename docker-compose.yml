@@ -1,0 +1,27 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      CURSOR_API_KEY: ${CURSOR_API_KEY:-}
+      CORS_ORIGINS: http://localhost:4200,http://localhost
+      CURSOR_CLI_COMMAND: ${CURSOR_CLI_COMMAND:-agent}
+    volumes:
+      - ./backend/uploads:/app/backend/uploads
+      - ./backend/workspace:/app/backend/workspace
+      - ./.cursor:/app/.cursor:ro
+    # Para usar Cursor CLI local desde el contenedor en Windows/Linux,
+    # monte el binario del CLI si no está disponible en la imagen.
+    # Ejemplo Linux: - ${HOME}/.local/bin/agent:/usr/local/bin/agent:ro
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend

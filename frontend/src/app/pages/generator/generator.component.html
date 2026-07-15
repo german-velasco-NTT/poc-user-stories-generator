@@ -1,0 +1,76 @@
+<main class="page">
+  <header class="hero">
+    <p class="eyebrow">POC</p>
+    <h1>Generador de Historias de Usuario</h1>
+    <p class="subtitle">
+      Suba un documento de requisitos y el agente de Cursor generará historias de usuario con criterios de
+      aceptación en Markdown.
+    </p>
+  </header>
+
+  <section class="panel upload-panel">
+    <h2>1. Documento de entrada</h2>
+    <p class="hint">Formatos: .txt, .md, .docx, .pdf — máximo {{ maxSizeMb }} MB</p>
+
+    <label class="file-picker">
+      <input
+        type="file"
+        [accept]="acceptedExtensions"
+        (change)="onFileSelected($event)"
+        [disabled]="isSubmitting() || isPolling()"
+      />
+      <span>{{ selectedFile()?.name ?? 'Seleccionar archivo' }}</span>
+    </label>
+
+    <div class="actions">
+      <button type="button" class="primary" (click)="submit()" [disabled]="!selectedFile() || isSubmitting() || isPolling()">
+        {{ isSubmitting() ? 'Enviando…' : 'Iniciar tarea' }}
+      </button>
+      <button type="button" class="secondary" (click)="reset()" [disabled]="isSubmitting() || isPolling()">
+        Limpiar
+      </button>
+    </div>
+  </section>
+
+  @if (errorMessage()) {
+    <section class="panel error-panel" role="alert">
+      <strong>Error:</strong> {{ errorMessage() }}
+    </section>
+  }
+
+  @if (currentTask()) {
+    <section class="panel status-panel">
+      <h2>2. Estado de la tarea</h2>
+      <dl class="status-grid">
+        <div>
+          <dt>ID</dt>
+          <dd>{{ currentTask()?.task_id }}</dd>
+        </div>
+        <div>
+          <dt>Archivo</dt>
+          <dd>{{ currentTask()?.filename }}</dd>
+        </div>
+        <div>
+          <dt>Estado</dt>
+          <dd>
+            <span class="badge" [class]="currentTask()?.status">{{ statusLabel(currentTask()?.status) }}</span>
+          </dd>
+        </div>
+      </dl>
+
+      @if (isPolling()) {
+        <p class="polling">Consultando resultado…</p>
+      }
+    </section>
+  }
+
+  @if (renderedMarkdown()) {
+    <section class="panel result-panel">
+      <div class="result-header">
+        <h2>3. Resultado</h2>
+        <button type="button" class="primary" (click)="downloadResult()">Descargar .md</button>
+      </div>
+      <article class="markdown-preview" [innerHTML]="renderedMarkdown()"></article>
+    </section>
+  }
+</main>
